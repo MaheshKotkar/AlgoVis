@@ -1,0 +1,24 @@
+# HOW TO RUN THE PROJECT
+
+Since this project uses modern JavaScript Modules, it requires a local server to run correctly.
+
+### Option 1: The Easy Way (Windows)
+1. Simply double-click the `start_server.bat` file in this folder.
+2. It will automatically start the server and open your default browser to the correct page.
+
+### Option 2: Command Line
+1. Open a terminal/command prompt in this folder.
+2. Run the following command:
+   python -m http.server 8000
+3. Open your browser and go to:
+   http://localhost:8000
+
+Note: Do NOT just double-click index.html, as the visualization will not load due to browser security settings.
+
+### Option 3: Access on Mobile (LAN)
+1. Ensure your phone is connected to the SAME Wi-Fi network as this computer.
+2. Open Chrome/Safari on your phone.
+3. Visit this URL:
+   http://192.168.1.101:8000
+   
+   (Note: 192.168.1.101 is your computer's current local IP. If it changes, run 'ipconfig' in a terminal to find the new IPv4 Address).

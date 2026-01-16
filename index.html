@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/visualizer.css">
+</head>
+
+<body class="d-flex flex-column h-100">
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg bg-glass border-bottom border-secondary fixed-top" style="z-index: 1030;">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold gradient-text" href="#">
+                <i class="bi bi-cpu"></i> AlgoVis
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button"
+                            data-bs-toggle="dropdown">Graph Traversal</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item nav-link-custom" href="#" data-algo="bfs">BFS</a></li>
+                            <li><a class="dropdown-item nav-link-custom" href="#" data-algo="dfs">DFS</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Shortest
+                            Path</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item nav-link-custom" href="#" data-algo="dijkstra">Dijkstra</a></li>
+                            <li><a class="dropdown-item nav-link-custom" href="#"
+                                    data-algo="bellmanford">Bellman-Ford</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">MST</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item nav-link-custom" href="#" data-algo="kruskal">Kruskal's
+                                    Algorithm</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button"
+                            data-bs-toggle="dropdown">Backtracking</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item nav-link-custom" href="#" data-algo="nqueen">N-Queen Problem</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <!-- Controls directly in Navbar for accessibility -->
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="text-white small">Speed:</label>
+                        <input type="range" class="form-range custom-range" style="width: 100px;" min="1" max="10"
+                            value="5" id="speedRange">
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="resetBtn">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                    <button type="button" class="btn btn-sm btn-gradient" id="playBtn">
+                        <i class="bi bi-play-fill"></i> Start
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container-fluid flex-shrink-0 main-bg pt-5 mt-4 pb-5 flex-grow-1">
+        <div class="row pt-4 h-100">
+            <!-- Left: Visualizer -->
+            <div class="col-lg-8 mb-4 mb-lg-0 h-100 d-flex flex-column">
+                <!-- Algorithm Title & Step -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 fw-bold mb-0 text-white" id="page-title">Breadth First Search</h2>
+                </div>
+
+                <!-- Step Banner -->
+                <div class="alert alert-light border-0 shadow-sm d-flex align-items-center mb-3 fade show" role="alert"
+                    style="background: rgba(255, 255, 255, 0.9);">
+                    <i class="bi bi-info-circle-fill text-primary fs-4 me-3"></i>
+                    <div>
+                        <h6 class="alert-heading fw-bold mb-0 text-dark">Current Step</h6>
+                        <p class="mb-0 text-muted small" id="step-description">Click Start to begin the visualization...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Canvas Card -->
+                <div class="card flex-grow-1 bg-glass border-0 shadow-lg overflow-hidden" style="min-height: 500px;">
+                    <div class="card-body p-0 position-relative d-flex justify-content-center align-items-center h-100 w-100"
+                        id="canvas-container">
+                        <canvas id="mainCanvas"></canvas>
+                        <div id="nqueen-board" class="d-none"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Info Panel -->
+            <div class="col-lg-4 d-flex flex-column gap-3 h-100">
+                <!-- Settings (Start/End Selection) -->
+                <div class="card bg-glass border-0 shadow" id="settings-card">
+                    <div class="card-header bg-transparent border-bottom border-secondary fw-bold text-white small">
+                        <i class="bi bi-gear-fill"></i> CONFIGURATION
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label for="startNodeSelect" class="form-label text-muted small mb-1">Source</label>
+                                <select class="form-select form-select-sm bg-dark text-white border-secondary"
+                                    id="startNodeSelect">
+                                    <option value="0">Node A</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label for="targetNodeSelect" class="form-label text-muted small mb-1">Target</label>
+                                <select class="form-select form-select-sm bg-dark text-white border-secondary"
+                                    id="targetNodeSelect">
+                                    <option value="1">Node B</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="card bg-glass border-0 shadow">
+                    <div class="card-header bg-transparent border-bottom border-secondary fw-bold text-white small">
+                        <i class="bi bi-info-circle"></i> LEGEND
+                    </div>
+                    <div class="card-body d-flex flex-wrap gap-2" id="legend">
+                        <!-- Dynamic items -->
+                    </div>
+                </div>
+
+                <!-- Analysis -->
+                <div class="card bg-glass border-0 shadow">
+                    <div class="card-header bg-transparent border-bottom border-secondary fw-bold text-white small">
+                        <i class="bi bi-graph-up"></i> COMPLEXITY ANALYSIS
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 mb-2">
+                                <small class="text-muted d-block">Time Complexity</small>
+                                <span class="text-info fw-bold" id="time-complexity">-</span>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <small class="text-muted d-block">Space Complexity</small>
+                                <span class="text-warning fw-bold" id="space-complexity">-</span>
+                            </div>
+                            <div class="col-12">
+                                <small class="text-muted d-block">Paradigm</small>
+                                <span class="text-success fw-bold" id="algo-paradigm">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pseudocode/Log -->
+                <div class="card bg-glass border-0 shadow flex-grow-1" style="min-height: 200px;">
+                    <div class="card-header bg-transparent border-bottom border-secondary fw-bold text-white small">
+                        <i class="bi bi-code-square"></i> PSEUDOCODE & LOG
+                    </div>
+                    <div class="card-body overflow-auto font-monospace small" id="pseudocode-display"
+                        style="max-height: 400px;">
+                        <div class="text-muted">Select an algorithm to view pseudocode.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-glass border-top border-secondary text-center">
+        <div class="container">
+            <span class="text-muted small">Designed & Developed for DAA Project &copy; 2025</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
